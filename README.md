@@ -66,22 +66,25 @@ T1=24.50 T2=24.50 T3=24.50 M1=3.21 fc=0.0 poslato=da
 ## Spisak fajlova
 
 ```
+## Struktura firmvera
+
+```text
 firmware/curetrack_firmware/
-├── CMakeLists.txt            projekat
-├── .gitignore                build/, sdkconfig, managed_components/ ...
-├── postavi.sh                podešava pinove u drajverima sa vežbi
+├── CMakeLists.txt            # projekat
+├── .gitignore                # build/, sdkconfig, managed_components/ ...
+├── postavi.sh                # podešava pinove u drajverima sa vežbi
 ├── main/
-│   ├── main.c                glavni program: merenje, zrelost, JSON, MQTT, OLED, diode
-│   ├── app_config.h          podešavanja: ime uređaja, period, MQTT adresa, konstante
+│   ├── main.c                # glavni program: merenje, zrelost, JSON, MQTT, OLED, diode
+│   ├── app_config.h          # podešavanja: ime uređaja, period, MQTT adresa, konstante
 │   ├── CMakeLists.txt
-│   └── idf_component.yml     preuzima espressif/mqtt
+│   └── idf_component.yml     # preuzima espressif/mqtt
 └── components/
-    ├── ds18b20/              naš drajver za sonde (1-Wire)
-    ├── leds/                 naš drajver za tri diode
-    ├── ssd1306/              naš drajver za OLED (I2C)
-    ├── buzzer/               drajver sa vežbi
-    ├── dht11/                drajver sa vežbi
-    └── wifi_manager/         drajver sa vežbi (Wi-Fi iz menuconfig-a)
+    ├── ds18b20/              # naš drajver za sonde (1-Wire)
+    ├── leds/                 # naš drajver za tri diode
+    ├── ssd1306/              # naš drajver za OLED (I2C)
+    ├── buzzer/               # drajver sa vežbi
+    ├── dht11/                # drajver sa vežbi
+    └── wifi_manager/         # drajver sa vežbi (Wi-Fi iz menuconfig-a)
 ```
 
 ## Poznata ograničenja
