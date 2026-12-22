@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CureTrack — Izveštaji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --nav-bg: #1B2A3D; --page-bg: #F3F4F6; --card-bg: #FFFFFF;
+      --border: #E2E6EA; --text: #1F2933; --muted: #64707D; --green: #2E8A4E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Barlow', system-ui, sans-serif;
+      background: var(--page-bg); color: var(--text); display: flex; min-height: 100vh;
+    }
+    .sidebar {
+      width: 220px; background: var(--nav-bg); color: #E2E8F0;
+      display: flex; flex-direction: column; padding: 20px 14px; flex-shrink: 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 1.35rem; font-weight: 700; color: #fff; margin-bottom: 28px; padding: 0 6px;
+    }
+    .brand-icon {
+      width: 24px; height: 24px; border-radius: 5px;
+      border: 2px solid #F5B82E; background: linear-gradient(to top, #D9A300 45%, transparent 45%);
+    }
+    .nav a {
+      display: block; color: #CBD5E1; text-decoration: none;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; font-size: 0.95rem;
+    }
+    .nav a:hover, .nav a.active { background: #2A3C52; color: #fff; }
+    .user-box {
+      margin-top: auto; border-top: 1px solid #2A3C52; padding: 14px 6px 0; font-size: 0.85rem;
+    }
+    .user-box strong { display: block; color: #fff; }
+    .user-box span { color: #94A3B8; }
+
+    .main { flex: 1; padding: 24px 28px; max-width: 1180px; }
+    h1 {
+      margin: 0 0 18px; font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 2rem; font-weight: 700;
+    }
+    h2 {
+      margin: 26px 0 12px; font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 1.25rem; font-weight: 600;
+    }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; display: flex; flex-direction: column;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .card p { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; line-height: 1.4; }
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    select, input {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 10px; font-family: inherit; font-size: 0.9rem; background: #fff;
+    }
+    .btn-row { display: flex; gap: 8px; margin-top: auto; }
+    .btn {
+      flex: 1; text-align: center; padding: 9px 12px; border-radius: 8px;
+      text-decoration: none; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--nav-bg); background: var(--nav-bg); color: #fff;
+    }
+    .btn-outline { background: #fff; color: var(--nav-bg); border-color: var(--border); }
+    table {
+      width: 100%; border-collapse: collapse; background: #fff;
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: 0.88rem;
+    }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #F8FAFC; color: var(--muted); font-size: 0.8rem; }
+    tr:last-child td { border-bottom: none; }
+    .link { color: #2563EB; text-decoration: none; font-weight: 600; margin-right: 12px; }
+    .pill-on {
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      background: #DCFCE7; color: #166534; font-size: 0.78rem; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon"></div>CureTrack</div>
+    <nav class="nav">
+      <a href="/">Pregled</a>
+      <a href="/prediction">Predikcija</a>
+      <a href="/reports" class="active">Izveštaji</a>
+    </nav>
+    <div class="user-box">
+      <strong>CureTrack tim</strong>
+      <span>šef gradilišta</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <h1>Izveštaji</h1>
+
+    <div class="grid3">
+      <div class="card">
+        <h3>Dnevni pregled</h3>
+        <p>Stanje svih aktivnih elemenata, alarmi u poslednja 24 h i procene kada su elementi spremni.</p>
+        <label>Gradilište</label>
+        <select>
+          <option>Stambeni objekat, Blok 23, Novi Beograd</option>
+          <option>Poslovni objekat, Bulevar oslobođenja, Novi Sad</option>
+          <option>Sva gradilišta</option>
+        </select>
+        <div class="btn-row">
+          <a class="btn" href="/report?device_id=CT-07" target="_blank">Napravi PDF</a>
+          <a class="btn btn-outline" href="/api/export/csv?device_id=CT-07">Preuzmi CSV</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Izveštaj za element</h3>
+        <p>Ceo tok očvršćavanja jednog elementa (merenja, zrelost i čvrstoća) za gradilišnu dokumentaciju.</p>
+        <label>Element / uređaj</label>
+        <select>
+          <option value="CT-07">Ploča P1, 2. sprat (CT-07)</option>
+          <option value="CT-03">Zid Z3, prizemlje (CT-03)</option>
+          <option value="CT-11">Greda G4, 1. sprat (CT-11)</option>
+        </select>
+        <div class="btn-row">
+          <a class="btn" href="/report?device_id=CT-07" target="_blank">Napravi PDF</a>
+          <a class="btn btn-outline" href="/api/export/csv?device_id=CT-07">Preuzmi CSV</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Izveštaj za period</h3>
+        <p>Sva betoniranja, trajanje očvršćavanja i alarmi u izabranom periodu.</p>
+        <label>Gradilište</label>
+        <select>
+          <option>Stambeni objekat, Blok 23</option>
+          <option>Poslovni objekat, Bulevar oslobođenja</option>
+        </select>
+        <div class="btn-row">
+          <a class="btn" href="/report?device_id=CT-07&limit=200" target="_blank">Napravi PDF</a>
+          <a class="btn btn-outline" href="/api/export/csv?device_id=CT-07&limit=1000">Preuzmi CSV</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Automatsko slanje</h2>
+    <table>
+      <thead>
+        <tr><th>Izveštaj</th><th>Gradilište</th><th>Kada</th><th>Primaoci</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Dnevni pregled</strong></td><td>Blok 23, Novi Beograd</td><td>svakog dana u 07:00</td><td>Inženjeri Blok 23 (4)</td><td><span class="pill-on">Uključeno</span></td></tr>
+        <tr><td><strong>Dnevni pregled</strong></td><td>Bulevar oslobođenja, Novi Sad</td><td>svakog dana u 07:00</td><td>Inženjeri Novi Sad (3)</td><td><span class="pill-on">Uključeno</span></td></tr>
+        <tr><td><strong>Izveštaj za element</strong></td><td>Sva gradilišta</td><td>kad se betoniranje završi</td><td>Odgovorni inženjer</td><td><span class="pill-on">Uključeno</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Preuzimanje po gradilištu</h2>
+    <table>
+      <thead>
+        <tr><th>Gradilište</th><th>Uređaj</th><th>Akcije</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Stambeni objekat, Blok 23, Novi Beograd</strong></td>
+          <td>CT-07</td>
+          <td>
+            <a class="link" href="/report?device_id=CT-07" target="_blank">Pregled PDF</a>
+            <a class="link" href="/api/export/csv?device_id=CT-07">Preuzmi CSV</a>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Poslovni objekat, Bulevar oslobođenja, Novi Sad</strong></td>
+          <td>CT-07</td>
+          <td>
+            <a class="link" href="/report?device_id=CT-07" target="_blank">Pregled PDF</a>
+            <a class="link" href="/api/export/csv?device_id=CT-07">Preuzmi CSV</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

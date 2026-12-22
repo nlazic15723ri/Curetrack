@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CureTrack — Predikcija i detalj elementa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --nav-bg: #1B2A3D;
+      --page-bg: #F3F4F6;
+      --card-bg: #FFFFFF;
+      --border: #E2E6EA;
+      --text: #1F2933;
+      --muted: #64707D;
+      --orange: #D46F17;
+      --yellow: #D9A300;
+      --green: #2E8A4E;
+      --red: #C2272D;
+      --gray: #8E959C;
+      --core: #24384F;
+      --surf: #3B7DC0;
+      --edge: #8C6BB8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Barlow', system-ui, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 220px;
+      background: var(--nav-bg);
+      color: #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 28px;
+      padding: 0 6px;
+    }
+    .brand-icon {
+      width: 24px; height: 24px; border-radius: 5px;
+      border: 2px solid #F5B82E; background: linear-gradient(to top, #D9A300 45%, transparent 45%);
+    }
+    .nav a {
+      display: block;
+      color: #CBD5E1;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+    .nav a:hover, .nav a.active { background: #2A3C52; color: #fff; }
+    .user-box {
+      margin-top: auto;
+      border-top: 1px solid #2A3C52;
+      padding: 14px 6px 0;
+      font-size: 0.85rem;
+    }
+    .user-box strong { display: block; color: #fff; }
+    .user-box span { color: #94A3B8; }
+
+    .main { flex: 1; padding: 24px 28px; max-width: 1200px; }
+    .breadcrumb { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 2rem; font-weight: 700;
+    }
+    .actions { display: flex; gap: 10px; }
+    .btn {
+      padding: 9px 16px; border-radius: 8px; font-size: 0.9rem;
+      font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+    }
+    .btn-primary { background: var(--nav-bg); color: #fff; border-color: var(--nav-bg); }
+
+    .target-bar {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 18px;
+      font-size: 0.9rem; color: var(--muted);
+    }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); cursor: pointer; font-family: inherit;
+    }
+    .chip.active { background: var(--nav-bg); color: #fff; border-color: var(--nav-bg); }
+
+    .grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .status-card { border-left: 5px solid var(--yellow); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 10px;
+      background: #FEF3C7; color: #92400E;
+    }
+    .countdown {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 2.8rem; font-weight: 700; line-height: 1.05;
+    }
+    .countdown small { font-size: 1rem; font-weight: 400; color: var(--muted); }
+    .eta { color: var(--text); font-size: 0.95rem; margin: 6px 0 14px; }
+    .bar-bg { background: #E5E7EB; height: 9px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: var(--yellow); transition: width 0.3s; }
+    .bar-meta {
+      display: flex; justify-content: space-between; font-size: 0.85rem;
+      color: var(--muted); margin-top: 6px; font-weight: 500;
+    }
+    .note { color: var(--muted); font-size: 0.82rem; margin-top: 12px; line-height: 1.4; }
+    .kv-title { font-weight: 600; font-size: 0.95rem; margin: 0 0 12px; }
+    .kv { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.9rem; border-bottom: 1px solid #F1F5F9; }
+    .kv:last-child { border-bottom: none; }
+    .kv span { color: var(--muted); }
+    .kv strong { font-weight: 600; }
+    .chart-title { font-weight: 600; font-size: 1rem; margin: 0 0 12px; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon"></div>CureTrack</div>
+    <nav class="nav">
+      <a href="/">Pregled</a>
+      <a href="/prediction" class="active">Predikcija</a>
+      <a href="/reports">Izveštaji</a>
+    </nav>
+    <div class="user-box">
+      <strong>CureTrack tim</strong>
+      <span>inženjer / odbrana</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb">Pregled / Stambeni objekat, Blok 23 / CT-07</div>
+    <div class="header">
+      <h1>Ploča P1, 2. sprat — Predikcija</h1>
+      <div class="actions">
+        <button class="btn" onclick="loadAll()">Osveži sada</button>
+        <a class="btn btn-primary" href="/report?device_id=CT-07" target="_blank">Preuzmi izveštaj (PDF)</a>
+      </div>
+    </div>
+
+    <div class="target-bar">
+      <span>Ciljna čvrstoća:</span>
+      <button class="chip active" onclick="setTarget(17.5, this)">17,5 MPa (70% C25/30)</button>
+      <button class="chip" onclick="setTarget(15, this)">15 MPa (skidanje oplate)</button>
+      <button class="chip" onclick="setTarget(25, this)">25 MPa</button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card status-card" id="statusCard">
+          <div class="badge" id="statusBadge">Učitavam...</div>
+          <div class="countdown" id="countdown">—</div>
+          <div class="eta" id="eta">Procenjeno vreme dostizanja cilja</div>
+          <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+          <div class="bar-meta">
+            <span id="pct">0 %</span>
+            <span id="fcMeta">0 od 17,5 MPa</span>
+          </div>
+          <div class="note">Procena prema najhladnijoj sondi (merodavna) i temperaturama u poslednjim merenjima.</div>
+        </div>
+
+        <div class="card">
+          <div class="kv-title" id="probesTitle">Sonde sada</div>
+          <div class="kv"><span>Jezgro (S1)</span><strong id="p1">—</strong></div>
+          <div class="kv"><span>Površina (S2)</span><strong id="p2">—</strong></div>
+          <div class="kv"><span>Ivica (S3)</span><strong id="p3">—</strong></div>
+          <div class="kv"><span>Vazduh</span><strong id="air">—</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="kv-title">Betoniranje</div>
+          <div class="kv"><span>Mešavina</span><strong>C25/30 (a=−41,7, b=17,75)</strong></div>
+          <div class="kv"><span>Cilj</span><strong id="targetLabel">17,5 MPa</strong></div>
+          <div class="kv"><span>Ciljna zrelost</span><strong id="targetM">—</strong></div>
+          <div class="kv"><span>Brzina rasta</span><strong id="rate">—</strong></div>
+          <div class="kv"><span>Uređaj</span><strong id="devId">CT-07</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="chart-title">Temperature (°C)</div>
+          <canvas id="tempChart" height="105"></canvas>
+        </div>
+        <div class="card">
+          <div class="chart-title">Procenjena čvrstoća (MPa)</div>
+          <canvas id="fcChart" height="105"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let targetFc = 17.5;
+
+    const tempChart = new Chart(document.getElementById('tempChart'), {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          { label: 'Jezgro', data: [], borderColor: '#24384F', tension: 0.3, pointRadius: 2 },
+          { label: 'Površina', data: [], borderColor: '#3B7DC0', tension: 0.3, pointRadius: 2 },
+          { label: 'Ivica', data: [], borderColor: '#8C6BB8', tension: 0.3, pointRadius: 2 },
+          { label: 'Vazduh', data: [], borderColor: '#8E959C', borderDash: [5, 4], tension: 0.3, pointRadius: 0 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top', align: 'end' } },
+        scales: { y: { grid: { color: '#EEF1F4' } }, x: { grid: { display: false } } }
+      }
+    });
+
+    const fcChart = new Chart(document.getElementById('fcChart'), {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          { label: 'izmereno', data: [], borderColor: '#24384F', tension: 0.3, pointRadius: 2 },
+          { label: 'procena', data: [], borderColor: '#24384F', borderDash: [6, 4], tension: 0.3, pointRadius: 3 },
+          { label: 'cilj (MPa)', data: [], borderColor: '#2E8A4E', borderDash: [4, 4], pointRadius: 0 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top', align: 'end' } },
+        scales: { y: { beginAtZero: true, grid: { color: '#EEF1F4' } }, x: { grid: { display: false } } }
+      }
+    });
+
+    function setTarget(val, btn) {
+      targetFc = val;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('targetLabel').textContent = `${val} MPa`;
+      loadAll();
+    }
+
+    function applyStatus(progress) {
+      const card = document.getElementById('statusCard');
+      const badge = document.getElementById('statusBadge');
+      const bar = document.getElementById('barFill');
+      if (progress >= 100) {
+        card.style.borderLeftColor = '#2E8A4E';
+        badge.style.background = '#DCFCE7'; badge.style.color = '#166534';
+        badge.textContent = 'Spreman';
+        bar.style.background = '#2E8A4E';
+      } else if (progress >= 50) {
+        card.style.borderLeftColor = '#D9A300';
+        badge.style.background = '#FEF3C7'; badge.style.color = '#92400E';
+        badge.textContent = 'Očvršćava';
+        bar.style.background = '#D9A300';
+      } else {
+        card.style.borderLeftColor = '#D46F17';
+        badge.style.background = '#FFEDD5'; badge.style.color = '#9A3412';
+        badge.textContent = 'Mlad beton';
+        bar.style.background = '#D46F17';
+      }
+    }
+
+    async function loadAll() {
+      const [predRes, histRes, latestRes] = await Promise.all([
+        fetch(`/api/prediction?device_id=CT-07&target_fc=${targetFc}`),
+        fetch('/api/history?device_id=CT-07&limit=30'),
+        fetch('/api/latest?device_id=CT-07')
+      ]);
+      const p = await predRes.json();
+      const hist = (await histRes.json()).reverse();
+      const latest = await latestRes.json();
+
+      if (latest.device_id) {
+        document.getElementById('devId').textContent = latest.device_id;
+        document.getElementById('probesTitle').textContent =
+          `Sonde sada (${new Date(latest.time).toLocaleTimeString('sr-RS', {hour:'2-digit', minute:'2-digit'})})`;
+        document.getElementById('p1').textContent = `${Number(latest.s1_avg).toFixed(1)} °C, ${Number(latest.s1_maturity).toFixed(0)} °C·h`;
+        document.getElementById('p2').textContent = `${Number(latest.s2_avg).toFixed(1)} °C, ${Number(latest.s2_maturity).toFixed(0)} °C·h`;
+        document.getElementById('p3').textContent = `${Number(latest.s3_avg).toFixed(1)} °C, ${Number(latest.s3_maturity).toFixed(0)} °C·h`;
+        document.getElementById('air').textContent = latest.air_t !== null ? `${latest.air_t} °C, ${latest.air_rh} %` : '—';
+      }
+
+      if (!p.error) {
+        applyStatus(p.progress);
+        if (p.done) {
+          document.getElementById('countdown').innerHTML = `Spreman`;
+          document.getElementById('eta').textContent = `Cilj od ${p.target_fc} MPa je dostignut.`;
+        } else if (p.hours_left > 48) {
+          document.getElementById('countdown').innerHTML = `≈ ${(p.hours_left / 24).toFixed(1)} <small>dana do cilja</small>`;
+          document.getElementById('eta').textContent = `do cilja: ${p.eta}`;
+        } else {
+          document.getElementById('countdown').innerHTML = `≈ ${p.hours_left} <small>h do cilja</small>`;
+          document.getElementById('eta').textContent = `do cilja: ${p.eta}`;
+        }
+        document.getElementById('barFill').style.width = `${p.progress}%`;
+        document.getElementById('pct').textContent = `${p.progress} %`;
+        document.getElementById('fcMeta').textContent = `${p.current_fc} od ${p.target_fc} MPa`;
+        document.getElementById('targetM').textContent = `${p.target_m} °C·h`;
+        document.getElementById('rate').textContent = `${p.rate_m_per_h} °C·h/h`;
+
+        const histLabels = hist.map(r => new Date(r.time).toLocaleTimeString('sr-RS', {hour:'2-digit', minute:'2-digit'}));
+        const histFc = hist.map(r => r.fc);
+        const projLabels = p.projection.slice(1).map(pt => pt.time);
+        const projFc = p.projection.slice(1).map(pt => pt.fc);
+
+        const allLabels = [...histLabels, ...projLabels];
+        const measuredSeries = [...histFc, ...Array(projLabels.length).fill(null)];
+        const forecastSeries = [...Array(Math.max(0, histFc.length - 1)).fill(null), histFc[histFc.length - 1] ?? 0, ...projFc];
+        const targetSeries = allLabels.map(() => p.target_fc);
+
+        fcChart.data.labels = allLabels;
+        fcChart.data.datasets[0].data = measuredSeries;
+        fcChart.data.datasets[1].data = forecastSeries;
+        fcChart.data.datasets[2].data = targetSeries;
+        fcChart.update();
+      }
+
+      tempChart.data.labels = hist.map(r => new Date(r.time).toLocaleTimeString('sr-RS', {hour:'2-digit', minute:'2-digit'}));
+      tempChart.data.datasets[0].data = hist.map(r => r.s1_avg);
+      tempChart.data.datasets[1].data = hist.map(r => r.s2_avg);
+      tempChart.data.datasets[2].data = hist.map(r => r.s3_avg);
+      tempChart.data.datasets[3].data = hist.map(r => r.air_t);
+      tempChart.update();
+    }
+
+    loadAll();
+    setInterval(loadAll, 10000);
+  </script>
+</body>
+</html>
